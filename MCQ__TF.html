@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CST304 Secured Network — Interactive MCQ & T/F Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0f20;
+      --surface: #121a34;
+      --ink: #f8fafc;
+      --muted: #9db0d8;
+      --line: rgba(148, 163, 184, 0.2);
+      --v1: #6366f1;
+      --v2: #06b6d4;
+      --v3: #ec4899;
+      --v4: #f59e0b;
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --bad: #f43f5e;
+      --bad-bg: rgba(244, 63, 94, 0.15);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --r-xl: 26px;
+      --r-lg: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Cairo", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .en {
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+    }
+
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(880px 520px at 88% 8%, rgba(6, 182, 212, 0.2), transparent 62%),
+        radial-gradient(800px 520px at 12% 18%, rgba(99, 102, 241, 0.24), transparent 60%),
+        radial-gradient(760px 520px at 55% 96%, rgba(236, 72, 153, 0.16), transparent 60%);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 16px 80px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-radius: var(--r-xl);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(6, 182, 212, 0.18), rgba(236, 72, 153, 0.15));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-title { margin: 0; font-size: clamp(1.25rem, 2.7vw, 1.9rem); font-weight: 900; }
+    .brand-sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.68);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), background 0.2s;
+    }
+
+    .pill-btn:hover { transform: translateY(-2px); background: rgba(99, 102, 241, 0.35); }
+    .pill-btn.active { background: linear-gradient(120deg, var(--v1), var(--v2)); border-color: transparent; }
+
+    .hud {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 12px;
+    }
+
+    .hud-box {
+      padding: 13px 16px;
+      border-radius: var(--r-lg);
+      background: rgba(18, 26, 52, 0.86);
+      border: 1px solid var(--line);
+    }
+
+    .hud-box .k { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .hud-box .v { font-size: 1.38rem; font-weight: 900; margin-top: 2px; }
+
+    .meter {
+      margin-top: 12px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .meter > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--v2), var(--v1), var(--v3), var(--v4));
+      transition: width 0.45s var(--ease);
+    }
+
+    .controls {
+      margin-top: 16px;
+      padding: 15px 18px;
+      border-radius: var(--r-xl);
+      background: rgba(18, 26, 52, 0.9);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .tab:hover { color: #fff; border-color: var(--v2); }
+    .tab.active {
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(120deg, var(--v1), var(--v2));
+    }
+
+    .sub-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .search {
+      flex: 1 1 240px;
+      padding: 10px 15px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(10, 15, 32, 0.82);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search:focus { border-color: var(--v2); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2); }
+
+    .btn-sm {
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .stage { margin-top: 18px; display: grid; gap: 18px; }
+
+    .qcard {
+      position: relative;
+      border-radius: var(--r-xl);
+      padding: 26px;
+      background: linear-gradient(165deg, rgba(24, 35, 70, 0.95), rgba(14, 22, 45, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    .qcard::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--v2), var(--v1), var(--v3), var(--v4));
+    }
+
+    .qmeta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .tag {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(99, 102, 241, 0.22);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #c7d2fe;
+    }
+
+    .tag.sec { background: rgba(6, 182, 212, 0.18); border-color: rgba(34, 211, 238, 0.4); color: #67e8f9; }
+    .tag.tf { background: rgba(236, 72, 153, 0.18); border-color: rgba(244, 114, 182, 0.45); color: #f9a8d4; }
+
+    .bookmark {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .bookmark.on { background: rgba(245, 158, 11, 0.22); border-color: var(--v4); color: #fde68a; }
+
+    .q-en { margin: 0 0 10px; font-size: clamp(1.08rem, 2vw, 1.35rem); font-weight: 800; line-height: 1.55; color: #fff; }
+    .q-ar {
+      margin: 0 0 20px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border-right: 4px solid var(--v3);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.75;
+    }
+
+    .opts { display: grid; gap: 11px; }
+    .opts.tf-grid { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+
+    .opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: var(--r-lg);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      cursor: pointer;
+      direction: ltr;
+      text-align: left;
+      transition: transform 0.18s var(--ease), border-color 0.18s, background 0.18s;
+    }
+
+    .opt:hover:not(:disabled) { transform: translateX(5px); border-color: var(--v2); background: rgba(6, 182, 212, 0.14); }
+
+    .opt-badge {
+      flex: 0 0 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.38), rgba(6, 182, 212, 0.38));
+    }
+
+    .opt-texts { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .opt-en { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 0.96rem; }
+    .opt-ar { font-family: "Cairo", sans-serif; font-weight: 600; font-size: 0.87rem; color: #cbd5e1; direction: rtl; text-align: right; line-height: 1.6; }
+
+    .opt.ok { background: var(--ok-bg); border-color: var(--ok); }
+    .opt.ok .opt-badge { background: var(--ok); }
+    .opt.bad { background: var(--bad-bg); border-color: var(--bad); }
+    .opt.bad .opt-badge { background: var(--bad); }
+    .opt:disabled { cursor: default; }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: var(--r-lg);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(6, 182, 212, 0.14));
+      border: 1px solid rgba(129, 140, 248, 0.45);
+    }
+
+    .feedback.is-bad {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.18), rgba(245, 158, 11, 0.12));
+      border-color: rgba(251, 113, 133, 0.55);
+    }
+
+    .fb-head { font-weight: 900; margin-bottom: 6px; }
+    .fb-ar { margin: 0 0 6px; color: #fde68a; font-weight: 700; font-size: 0.94rem; line-height: 1.7; }
+    .fb-corr {
+      margin: 8px 0 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      border-right: 3px solid var(--ok);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+    .fb-tip { margin: 0; color: #cbd5e1; font-size: 0.88rem; }
+
+    .nav-bar {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-btn {
+      padding: 11px 22px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-btn.primary { border: none; background: linear-gradient(120deg, var(--v1), var(--v2)); }
+    .nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .panel-box {
+      padding: 18px 20px;
+      border-radius: var(--r-xl);
+      background: rgba(18, 26, 52, 0.9);
+      border: 1px solid var(--line);
+    }
+
+    .map-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+      gap: 7px;
+    }
+
+    .dot {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .dot.cur { border-color: #fff; color: #fff; box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.35); }
+    .dot.ok { background: var(--ok-bg); border-color: var(--ok); color: #6ee7b7; }
+    .dot.bad { background: var(--bad-bg); border-color: var(--bad); color: #fda4af; }
+    .dot.bm::after { content: "•"; color: var(--v4); margin-left: 2px; }
+
+    .cheat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    .cheat-table th, .cheat-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    .cheat-table th { color: #67e8f9; font-weight: 800; }
+
+    .cheat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .cheat-card {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(10, 15, 32, 0.65);
+      border: 1px solid var(--line);
+    }
+
+    .cheat-card h3 { margin: 0 0 6px; font-size: 0.96rem; color: #fde68a; }
+    .cheat-card p { margin: 0; color: #cbd5e1; font-size: 0.86rem; line-height: 1.65; }
+
+    .hidden { display: none; }
+
+    @media (max-width: 720px) {
+      .hud { grid-template-columns: repeat(2, 1fr); }
+      .opts.tf-grid { grid-template-columns: 1fr; }
+      .qcard { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-canvas" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">CST304 Secured Network — MCQ & T/F Bank</h1>
+        <p class="brand-sub">Source: <strong>MCQ.pdf</strong> + <strong>True_False.pdf</strong> (Ibrahim Gouda) • 98 Questions (Q2–Q50)</p>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn active" id="modeMcqBtn">MCQ (49)</button>
+        <button class="pill-btn" id="modeTfBtn">True / False (49)</button>
+        <button class="pill-btn" id="viewCheatBtn">جدول البصمجة السريع</button>
+        <button class="pill-btn" id="shuffleOptsBtn">خلط الاختيارات</button>
+        <button class="pill-btn" id="resetBtn" style="border-color:rgba(244,63,94,0.5);color:#fda4af;">إعادة ضبط</button>
+      </div>
+    </header>
+
+    <section class="hud">
+      <div class="hud-box"><div class="k">النتيجة (التبويب)</div><div class="v" id="sScore">0 / 0</div></div>
+      <div class="hud-box"><div class="k">الدقة</div><div class="v" id="sAcc">0%</div></div>
+      <div class="hud-box"><div class="k">التتابع</div><div class="v" id="sStreak">⚡ 0</div></div>
+      <div class="hud-box"><div class="k">الإجمالي المنجز</div><div class="v" id="sProg">0 / 98</div></div>
+    </section>
+
+    <div class="meter"><i id="meterBar"></i></div>
+
+    <section class="controls" id="quizControls">
+      <div class="tabs" id="secTabs">
+        <button class="tab active" data-sec="all">الكل (49)</button>
+        <button class="tab" data-sec="core">المفاهيم والهجمات</button>
+        <button class="tab" data-sec="net">الأدوات والمنافذ</button>
+        <button class="tab" data-sec="gov">الحوكمة والمخاطر</button>
+        <button class="tab" data-sec="falseOnly" id="falseTab">الغلط فقط (FALSE)</button>
+        <button class="tab" data-sec="wrong">الأخطاء</button>
+        <button class="tab" data-sec="bm">المميزة ★</button>
+      </div>
+      <div class="sub-controls">
+        <input class="search" id="searchBox" type="search" placeholder="ابحث برقم السؤال أو كلمة (مثل: Integrity, Nmap, IDS, Firewall, MFA)..." />
+        <button class="btn-sm" id="revealToggle">إظهار الحلول: مغلق</button>
+      </div>
+    </section>
+
+    <main class="stage" id="quizStage">
+      <article class="qcard" id="qCard"></article>
+      <section class="panel-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong id="mapTitle">خريطة الأسئلة</strong>
+          <span style="color:var(--muted);font-size:0.86rem;" id="mapMeta"></span>
+        </div>
+        <div class="map-grid" id="mapGrid"></div>
+      </section>
+    </main>
+
+    <section class="panel-box hidden" id="cheatStage" style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <strong>طرق البصمجة السريعة (MCQ + T/F)</strong>
+        <input class="search" id="cheatSearch" type="search" placeholder="فلتر سريع في الجدول..." style="max-width:300px;" />
+      </div>
+
+      <div class="cheat-cards">
+        <div class="cheat-card">
+          <h3>1) رادار الكلمات والفخاخ (T/F)</h3>
+          <p><strong>غالبًا TRUE:</strong> typically originates, helps avoid, designed specifically, mandatory minimum, promptly upon offboarding.</p>
+          <p style="margin-top:6px;"><strong>غالبًا FALSE:</strong> automatically proves, never produce false positives, definitive proof, fully immune, alone is sufficient.</p>
+        </div>
+        <div class="cheat-card">
+          <h3>2) الثنائيات المتضادة والترتيب</h3>
+          <p><strong>IDS vs IPS:</strong> يراقب وينبه vs يحظر تلقائياً • <strong>Policy vs Procedure:</strong> نية الإدارة vs خطوات • <strong>Risk Workflow:</strong> أصول ← تهديدات/ثغرات ← احتمالية وأثر.</p>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="cheat-table">
+          <thead>
+            <tr>
+              <th>السؤال</th>
+              <th>النوع</th>
+              <th>الكلمة المفتاحية</th>
+              <th>الإجابة</th>
+              <th>طريقة الحفظ / التصحيح</th>
+            </tr>
+          </thead>
+          <tbody id="cheatBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SEC_NAMES = {
+      core: "المفاهيم والهجمات",
+      net: "الأدوات والمنافذ",
+      gov: "الحوكمة والمخاطر"
+    };
+
+    const MCQ_BANK = [
+      { id:2, sec:"core", q:"Which pillar prevents unauthorized data alteration?", qa:"أي ركيزة تمنع التعديل غير المصرح به على البيانات؟", opts:[["Confidentiality","السرية والخصوصية"],["Availability","توافرية الخدمة"],["Integrity","السلامة (Integrity)"],["Authenticity","توثيق المصدر"]], ans:2, why:"السلامة (Integrity) تحمي البيانات من التغيير أو العبث أو الحذف غير المصرح به.", tip:"alteration → Integrity (سليمة زي ما هي)", kw:"alteration" },
+      { id:3, sec:"core", q:"Which pillar keeps services accessible to users?", qa:"أي ركيزة تحافظ على إتاحة الخدمات للمستخدمين؟", opts:[["Confidentiality","حجب البيانات الحساسة"],["Availability","التوافرية (Availability)"],["Non-repudiation","عدم الإنكار"],["Accountability","المحاسبة الإدارية"]], ans:1, why:"التوافرية (Availability) تضمن وصول المستخدمين المصرح لهم إلى الموارد والخدمات في وقتها.", tip:"accessible → Availability (متاح)", kw:"accessible" },
+      { id:4, sec:"core", q:"Which protocol encrypts web traffic in transit?", qa:"أي بروتوكول يشفّر حركة الويب أثناء النقل؟", opts:[["HTTP","بروتوكول الويب العادي"],["FTP","نقل الملفات النصي"],["HTTPS","بروتوكول HTTPS الآمن"],["Telnet","اتصال طرفي غير مشفر"]], ans:2, why:"يستخدم TLS/SSL لتشفير البيانات أثناء انتقالها عبر الشبكة.", tip:"encrypts web → HTTPS (حرف S في الآخر)", kw:"encrypts web" },
+      { id:5, sec:"core", q:"What creates an encrypted tunnel for remote users?", qa:"ما الذي ينشئ نفقاً مشفراً للمستخدمين عن بعد؟", opts:[["NAT","ترجمة العناوين الشبكية"],["VPN","الشبكة الافتراضية الخاصة (VPN)"],["DHCP","توزيع العناوين تلقائياً"],["ARP","بروتوكول تحليل العناوين"]], ans:1, why:"الشبكة الافتراضية الخاصة تشفّر الاتصال عبر الشبكات العامة للعاملين عن بعد.", tip:"tunnel + remote → VPN", kw:"tunnel + remote" },
+      { id:6, sec:"core", q:"Which system verifies user identity with two factors?", qa:"أي نظام يتحقق من هوية المستخدم بعاملين؟", opts:[["MFA","المصادقة متعددة العوامل (MFA)"],["RBAC","التحكم بالوصول المبني على الدور"],["ACL","قائمة التحكم بالوصول"],["NAT","ترجمة عناوين الشبكة"]], ans:0, why:"المصادقة متعددة العوامل تطلب عاملين أو أكثر لإثبات الهوية.", tip:"two factors → MFA", kw:"two factors" },
+      { id:7, sec:"core", q:"Which device filters traffic between trusted and untrusted networks?", qa:"أي جهاز يفلتر حركة المرور بين الشبكات الموثوقة وغير الموثوقة؟", opts:[["Hub","موزع شبكة تقليدي"],["Firewall","الجدار الناري (Firewall)"],["Repeater","مقوي إشارة لاسلكية"],["Modem","محول إشارة خط الهاتف"]], ans:1, why:"الجدار الناري يعمل كحاجز يطبق قواعد الأمان على الحزم العابرة.", tip:"filters + trusted/untrusted → Firewall", kw:"filters + trusted/untrusted" },
+      { id:8, sec:"core", q:"Which system only alerts administrators of suspicious traffic?", qa:"أي نظام يكتفي بتنبيه المسؤولين عند وجود حركة مشبوهة؟", opts:[["IDS","نظام كشف التسلل (IDS)"],["WAF","جدار حماية التطبيقات"],["DLP","منع تسرب البيانات"],["CASB","وسيط أمان السحابة"]], ans:0, why:"نظام كشف التسلل يراقب وينبه دون حظر تلقائي.", tip:"only alerts → IDS (D = Detect)", kw:"only alerts" },
+      { id:9, sec:"core", q:"Which system automatically blocks detected malicious traffic?", qa:"أي نظام يحظر تلقائياً حركة المرور الضارة المكتشفة؟", opts:[["SNMP","بروتوكول إدارة الشبكة"],["IPS","نظام منع التسلل (IPS)"],["NTP","مزامنة الوقت الشبكي"],["RDP","سطح المكتب البعيد"]], ans:1, why:"نظام منع التسلل يتدخل بشكل نشط لإيقاف التهديدات.", tip:"blocks → IPS (P = Prevent)", kw:"blocks" },
+      { id:10, sec:"core", q:"What term describes a valuable item needing protection?", qa:"أي مصطلح يصف عنصراً قيماً يحتاج إلى حماية؟", opts:[["Threat","تهديد محتمل"],["Patch","تحديث برمجي"],["Asset","الأصل (Asset)"],["Payload","حمولة هجومية"]], ans:2, why:"الأصل هو أي مورد أو بيانات أو خادم له قيمة للمؤسسة.", tip:"valuable → Asset (الحاجة الغالية)", kw:"valuable" },
+      { id:11, sec:"core", q:"What term describes a weakness in a system?", qa:"أي مصطلح يصف نقطة ضعف في النظام؟", opts:[["Countermeasure","إجراء مضاد"],["Vulnerability","الثغرة (Vulnerability)"],["Baseline","خط الأساس الأمني"],["Attestation","إثبات السلامة"]], ans:1, why:"الثغرة هي خلل أو قصور يمكن استغلاله أمنياً.", tip:"weakness → Vulnerability", kw:"weakness" },
+      { id:12, sec:"core", q:"What technique takes advantage of a software flaw?", qa:"أي أسلوب يستغل خللاً برمجياً؟", opts:[["Hashing","التجزئة التشفيرية"],["Exploit","الاستغلال (Exploit)"],["Sandboxing","العزل الرملي"],["Telemetry","القياس عن بُعد"]], ans:1, why:"الاستغلال هو وسيلة أو شيفرة تُستخدم لتفعيل الثغرة.", tip:"takes advantage → Exploit", kw:"takes advantage" },
+      { id:13, sec:"core", q:"What combines likelihood and impact of potential harm?", qa:"ما الذي يجمع بين احتمالية وأثر الضرر المحتمل؟", opts:[["Compliance","الامتثال التنظيمي"],["Risk","الخطر (Risk)"],["Inventory","جرد الأصول"],["Audit","التدقيق الدوري"]], ans:1, why:"الخطر يُقاس بمدى احتمال وقوع الحدث وشدة تأثيره.", tip:"likelihood + impact → Risk", kw:"likelihood + impact" },
+      { id:14, sec:"core", q:"Which safeguard reduces likelihood or impact of threats?", qa:"أي إجراء وقائي يقلل احتمالية أو أثر التهديدات؟", opts:[["Security control","الضابط الأمني (Security control)"],["Zero-day","ثغرة يوم الصفر"],["Botnet","شبكة أجهزة مخترقة"],["Spoofing","انتحال الهوية"]], ans:0, why:"الضوابط الأمنية مثل MFA والتحديثات تخفف مستوى الخطر.", tip:"safeguard / reduces → Security control", kw:"safeguard / reduces" },
+      { id:15, sec:"core", q:"Which attack overwhelms a service from one source?", qa:"أي هجوم يغرق خدمة بالطلبات من مصدر واحد؟", opts:[["Typosquatting","انتحال أسماء النطاقات"],["DoS","هجوم حجب الخدمة (DoS)"],["Clickjacking","اختطاف النقرات"],["Downgrade","خفض مستوى التشفير"]], ans:1, why:"هجوم حجب الخدمة ينطلق عادةً من جهاز أو مصدر واحد.", tip:"one source → DoS", kw:"one source" },
+      { id:16, sec:"core", q:"Which attack uses many distributed devices against a target?", qa:"أي هجوم يستخدم أجهزة موزعة كثيرة ضد هدف؟", opts:[["ARP cache","تخزين ARP المؤقت"],["DDoS","هجوم حجب الخدمة الموزع (DDoS)"],["Port knocking","طرق المنافذ المخفية"],["VLAN hopping","القفز بين الشبكات الافتراضية"]], ans:1, why:"يجمع الهجوم الموزع حركة مرور من مصادر متعددة لإسقاط الخدمة.", tip:"distributed → DDoS", kw:"distributed" },
+      { id:17, sec:"core", q:"Which attack intercepts communication between two parties?", qa:"أي هجوم يعترض الاتصال بين طرفين؟", opts:[["MitM","الرجل في المنتصف (MitM)"],["Brute force","التخمين بالقوة الغاشمة"],["SYN flood","إغراق حزم SYN"],["Replay","إعادة بث الحزم"]], ans:0, why:"يتمركز المهاجم بين العميل والخادم للتنصت أو التعديل.", tip:"intercepts → MitM", kw:"intercepts" },
+      { id:18, sec:"core", q:"Which attack tricks users into revealing passwords?", qa:"أي هجوم يخدع المستخدمين لكشف كلمات المرور؟", opts:[["Phishing","التصيد الاحتيالي (Phishing)"],["Smurfing","تضخيم حزم ICMP"],["Teardrop","تجزئة الحزم التالفة"],["Rootkit","الجذور الخفية"]], ans:0, why:"التصيد يعتمد على الهندسة الاجتماعية لانتزاع بيانات الدخول.", tip:"tricks users → Phishing", kw:"tricks users" },
+      { id:19, sec:"core", q:"Which malware encrypts files and demands payment?", qa:"أي برمجية خبيثة تشفر الملفات وتطلب دفعاً؟", opts:[["Adware","برمجيات الإعلانات"],["Ransomware","برمجيات الفدية (Ransomware)"],["Keylogger","مسجل المفاتيح"],["Spyware","برمجيات التجسس"]], ans:1, why:"برمجيات الفدية تقفل البيانات أو تهدد بنشرها مقابل فدية.", tip:"payment → Ransomware", kw:"payment" },
+      { id:20, sec:"core", q:"Which attack forges the source IP in packets?", qa:"أي هجوم يزوّر عنوان IP المصدر في الحزم؟", opts:[["MAC flooding","إغراق جدول MAC"],["IP spoofing","انتحال IP (IP spoofing)"],["DNS tunneling","الأنفاق عبر DNS"],["SSL stripping","تجريد التشفير"]], ans:1, why:"يتلاعب المهاجم بحقل عنوان المرسل لإخفاء مصدر الحزمة.", tip:"source IP → IP spoofing", kw:"source IP" },
+      { id:21, sec:"core", q:"Which attack falsifies IP-to-MAC mapping locally?", qa:"أي هجوم يزوّر ربط IP بـ MAC محلياً؟", opts:[["ARP spoofing","انتحال ARP (ARP spoofing)"],["BGP hijacking","اختطاف مسارات BGP"],["DHCP starvation","استنزاف عناوين DHCP"],["Ping sweep","مسح ICMP السريع"]], ans:0, why:"يسمّم جداول الربط المحلية داخل الشبكة نفسها.", tip:"IP-to-MAC → ARP spoofing", kw:"IP-to-MAC" },
+      { id:22, sec:"core", q:"Which attack returns false domain-to-IP responses?", qa:"أي هجوم يُرجع استجابات مزيفة لربط النطاق بعنوان IP؟", opts:[["LLMNR poisoning","تسميم LLMNR"],["SMB relay","ترحيل SMB"],["DNS spoofing","انتحال DNS (DNS spoofing)"],["Session fixation","تثبيت الجلسة"]], ans:2, why:"يزوّر ترجمة اسم النطاق لتوجيه المستخدم إلى خادم خاطئ.", tip:"domain → DNS spoofing", kw:"domain" },
+      { id:23, sec:"net", q:"Which tool discovers live hosts and open ports?", qa:"أي أداة تكتشف الأجهزة النشطة والمنافذ المفتوحة؟", opts:[["Nikto","فاحص خوادم الويب"],["Nmap","أداة Nmap"],["Hydra","أداة تخمين الدخول"],["John","كاسر كلمات المرور"]], ans:1, why:"تُستخدم للفحص المصرح به لاكتشاف المضيفين والخدمات.", tip:"hosts + ports → Nmap", kw:"hosts + ports" },
+      { id:24, sec:"net", q:"Which tool performs automated vulnerability checks?", qa:"أي أداة تجري فحوصات آلية للثغرات؟", opts:[["Nessus","أداة Nessus"],["Tcpdump","ملتقط سطر الأوامر"],["Netcat","أداة الشبكات الخام"],["Metasploit","إطار الاستغلال"]], ans:0, why:"تفحص الأهداف وتُخرج تقارير بالثغرات المحتملة.", tip:"vulnerability checks → Nessus", kw:"vulnerability checks" },
+      { id:25, sec:"net", q:"What Nmap flag performs host discovery without port scanning?", qa:"ما خيار Nmap الذي يكتشف الأجهزة دون فحص المنافذ؟", opts:[["-sS","فحص SYN الخفي"],["-sn","الخيار -sn"],["-O","تحديد نظام التشغيل"],["-A","الفحص الشامل"]], ans:1, why:"ينفّذ فحص توفر المضيف فقط دون الاستعلام عن المنافذ.", tip:"without port scan → -sn", kw:"without port scan" },
+      { id:26, sec:"net", q:"Which tool captures and analyzes network packets?", qa:"أي أداة تلتقط وتحلل حزم الشبكة؟", opts:[["Burp Suite","فاحص تطبيقات الويب"],["Wireshark","أداة Wireshark"],["Gobuster","أداة تخمين المسارات"],["Sqlmap","أداة حقن قواعد البيانات"]], ans:1, why:"تحلل حركة الشبكة وملفات PCAP بتفصيل دقيق.", tip:"captures packets → Wireshark", kw:"captures packets" },
+      { id:27, sec:"net", q:"Which port corresponds to SSH service?", qa:"أي منفذ يقابل خدمة SSH؟", opts:[["Port 22","المنفذ 22 (TCP)"],["Port 21","المنفذ 21 (FTP)"],["Port 23","المنفذ 23 (Telnet)"],["Port 53","المنفذ 53 (DNS)"]], ans:0, why:"المنفذ القياسي لـ OpenSSH هو 22 TCP.", tip:"SSH → 22", kw:"SSH" },
+      { id:28, sec:"net", q:"Which port corresponds to standard HTTP?", qa:"أي منفذ يقابل HTTP القياسي؟", opts:[["Port 443","المنفذ 443"],["Port 80","المنفذ 80"],["Port 3389","المنفذ 3389"],["Port 25","المنفذ 25"]], ans:1, why:"يُستخدم لحركة الويب غير المشفرة.", tip:"HTTP → 80", kw:"HTTP" },
+      { id:29, sec:"net", q:"Which port corresponds to SMB file sharing?", qa:"أي منفذ يقابل مشاركة الملفات SMB؟", opts:[["Port 139","المنفذ 139"],["Port 389","المنفذ 389"],["Port 445","المنفذ 445"],["Port 636","المنفذ 636"]], ans:2, why:"المنفذ المعتمد لخدمة microsoft-ds الخاصة بـ SMB.", tip:"SMB → 445", kw:"SMB" },
+      { id:30, sec:"gov", q:"Which defense layer includes locks and CCTV?", qa:"أي طبقة دفاع تشمل الأقفال وكاميرات المراقبة؟", opts:[["Operational","تشغيلية"],["Physical","المادية (Physical)"],["Cryptographic","تشفيرية"],["Network","شبكية"]], ans:1, why:"الحماية المادية تؤمن المباني والأفراد والمعدات.", tip:"locks, CCTV → Physical", kw:"locks, CCTV" },
+      { id:31, sec:"gov", q:"Which defense layer includes policies and training?", qa:"أي طبقة دفاع تشمل السياسات والتدريب؟", opts:[["Physical","مادية"],["Technical","تقنية"],["Administrative","الإدارية (Administrative)"],["Perimeter","محيطية"]], ans:2, why:"الضوابط الإدارية تنظم القواعد والمسؤوليات والعمليات.", tip:"policies, training → Administrative", kw:"policies, training" },
+      { id:32, sec:"gov", q:"Which defense layer includes firewalls and encryption?", qa:"أي طبقة دفاع تشمل الجدران النارية والتشفير؟", opts:[["Personnel","بشرية"],["Environmental","بيئية"],["Technical","التقنية (Technical)"],["Procedural","إجرائية"]], ans:2, why:"الضوابط التقنية تُنفّذ عبر العتاد والبرمجيات.", tip:"firewall, encryption → Technical", kw:"firewall, encryption" },
+      { id:33, sec:"gov", q:"What physical zone includes a building lobby?", qa:"أي منطقة مادية تشمل ردهة المبنى؟", opts:[["Secure","آمنة داخلية"],["Restricted","مقيدة"],["Public zone","المنطقة العامة (Public zone)"],["Sterile","معزولة"]], ans:2, why:"المنطقة الأولى (العامة) تغطي المساحات المفتوحة للزوار.", tip:"lobby → Public zone", kw:"lobby" },
+      { id:34, sec:"gov", q:"What physical zone protects a data center?", qa:"أي منطقة مادية تحمي مركز البيانات؟", opts:[["Reception","استقبال"],["Restricted zone","المنطقة المقيدة (Restricted zone)"],["Visitor","زوار"],["Parking","مواقف"]], ans:1, why:"المنطقة الثالثة (المقيدة) تحصر الدخول في الغرف الحساسة جداً.", tip:"data center → Restricted zone", kw:"data center" },
+      { id:35, sec:"gov", q:"Which physical control prevents tailgating at doors?", qa:"أي ضابط مادي يمنع التسلل خلف الآخرين عند الأبواب؟", opts:[["Mantrap","غرفة العزل / Mantrap"],["Badge","بطاقة تعريف"],["Bollard","حاجز خارجي"],["Motion sensor","حساس حركة"]], ans:0, why:"غرف العزل والبوابات الدوارة تعيق مرور أكثر من شخص بدخول واحد.", tip:"tailgating → Mantrap", kw:"tailgating" },
+      { id:36, sec:"gov", q:"Which equipment protects servers during power loss?", qa:"أي معدة تحمي الخوادم أثناء انقطاع الكهرباء؟", opts:[["PDU","موزع طاقة"],["UPS","مزود الطاقة غير المنقطعة (UPS)"],["KVM","مبدل تحكم"],["Patch panel","لوحة توصيل"]], ans:1, why:"مزود الطاقة غير المنقطعة يبقي الأجهزة تعمل مؤقتاً أثناء الانقطاع.", tip:"power loss → UPS", kw:"power loss" },
+      { id:37, sec:"gov", q:"Which document states management intent in governance?", qa:"أي وثيقة توضح توجه الإدارة في الحوكمة؟", opts:[["Standard","معيار"],["Baseline","خط أساس"],["Policy","السياسة (Policy)"],["Playbook","دليل استجابة"]], ans:2, why:"السياسة تحدد ما يجب حمايته والهدف العام منه.", tip:"intent → Policy", kw:"intent" },
+      { id:38, sec:"gov", q:"Which document gives step-by-step task instructions?", qa:"أي وثيقة تعطي تعليمات التنفيذ خطوة بخطوة؟", opts:[["Charter","ميثاق"],["Framework","إطار عمل"],["Procedure","الإجراء (Procedure)"],["Memo","مذكرة"]], ans:2, why:"الإجراء يصف الخطوات العملية لتنفيذ مهمة محددة.", tip:"step-by-step → Procedure", kw:"step-by-step" },
+      { id:39, sec:"gov", q:"Which document defines mandatory minimum requirements?", qa:"أي وثيقة تحدد الحد الأدنى الإلزامي للمتطلبات؟", opts:[["Standard","المعيار (Standard)"],["Advisory","تنبيه"],["Manual","دليل عام"],["Bulletin","نشرة"]], ans:0, why:"المعايير تفرض اشتراطات إلزامية قابلة للقياس.", tip:"mandatory minimum → Standard", kw:"mandatory minimum" },
+      { id:40, sec:"gov", q:"Which document provides recommended good practices?", qa:"أي وثيقة تقدم ممارسات جيدة موصى بها؟", opts:[["Law","قانون"],["Regulation","لائحة"],["Contract","عقد"],["Guideline","الإرشادات (Guideline)"]], ans:3, why:"الإرشادات توصيات مرنة غير ملزمة لدعم الاتساق.", tip:"recommended → Guideline", kw:"recommended" },
+      { id:41, sec:"gov", q:"Which process removes access when staff leave?", qa:"أي عملية تزيل الصلاحيات عند مغادرة الموظفين؟", opts:[["Onboarding","التهيئة الوظيفية"],["Offboarding","إنهاء الخدمة (Offboarding)"],["Provisioning","منح الصلاحيات"],["Attestation","المراجعة الدورية"]], ans:1, why:"إنهاء الخدمة يسحب الحسابات والبطاقات والرموز فوراً.", tip:"staff leave → Offboarding", kw:"staff leave" },
+      { id:42, sec:"gov", q:"Which control quarantines unknown devices on switches?", qa:"أي ضابط يعزل الأجهزة المجهولة على المحولات؟", opts:[["NAC","التحكم في الوصول للشبكة (NAC)"],["SNMPv3","إدارة SNMP"],["QoS","جودة الخدمة"],["STP","شجرة الامتداد"]], ans:0, why:"التحكم في الوصول للشبكة يفحص الجهاز ويعزله إذا لم يستوفِ الشروط.", tip:"quarantine devices → NAC", kw:"quarantine devices" },
+      { id:43, sec:"gov", q:"Which system centralizes logs and security alerts?", qa:"أي نظام يجمع السجلات والتنبيهات الأمنية مركزياً؟", opts:[["SIEM","نظام SIEM"],["SOAR","أتمتة الاستجابة"],["IAM","إدارة الهوية"],["PAM","إدارة الامتيازات"]], ans:0, why:"يوحّد تجميع السجلات وتحليلها للمراقبة والاستجابة.", tip:"centralizes logs → SIEM", kw:"centralizes logs" },
+      { id:44, sec:"gov", q:"Which framework defines risk scores like L × I?", qa:"أي إطار يحدد درجات المخاطر مثل الاحتمالية × الأثر؟", opts:[["Risk matrix","مصفوفة المخاطر (Risk matrix)"],["BIA","تحليل أثر الأعمال"],["RTO","زمن الاسترداد"],["RPO","نقطة الاسترداد"]], ans:0, why:"المصفوفة النوعية تحسب الدرجة بضرب الاحتمالية في الأثر.", tip:"L × I → Risk matrix", kw:"L × I" },
+      { id:45, sec:"gov", q:"What is the risk score for L=3, I=3?", qa:"ما درجة الخطر عندما تكون L=3 و I=3؟", opts:[["Score 6","الدرجة 6"],["Score 3","الدرجة 3"],["Score 9","الدرجة 9"],["Score 12","الدرجة 12"]], ans:2, why:"حاصل الضرب 3 × 3 = 9.", tip:"L=3, I=3 → 9", kw:"L=3, I=3" },
+      { id:46, sec:"gov", q:"Which control defends against email spoofing?", qa:"أي ضابط يحمي من انتحال البريد الإلكتروني؟", opts:[["SPF/DKIM/DMARC","آليات SPF/DKIM/DMARC"],["SFTP/FTPS/SCP","بروتوكولات نقل ملفات"],["LDAP/RADIUS/TACACS","بروتوكولات مصادقة"],["GRE/IPSec/L2TP","بروتوكولات أنفاق"]], ans:0, why:"تتحقق هذه الآليات من صحة المرسل والنطاق لتقليل التزوير.", tip:"email spoofing → SPF/DKIM/DMARC", kw:"email spoofing" },
+      { id:47, sec:"gov", q:"Which backup property stops ransomware deletion?", qa:"أي خاصية للنسخ الاحتياطي تمنع حذفه ببرمجيات الفدية؟", opts:[["Immutable copy","نسخة غير قابلة للتعديل (Immutable)"],["Incremental","نسخ تزايدي"],["Differential","نسخ تفاضلي"],["Mirrored","نسخ متطابق"]], ans:0, why:"النسخة غير القابلة للتعديل تمنع العبث أو المسح بعد الإنشاء.", tip:"stops deletion → Immutable", kw:"stops deletion" },
+      { id:48, sec:"gov", q:"Which principle restricts users to needed permissions?", qa:"أي مبدأ يحصر المستخدمين في الصلاحيات المطلوبة؟", opts:[["Least privilege","أقل صلاحية (Least privilege)"],["Defense in depth","الدفاع المتعمق"],["Separation of duties","فصل المهام"],["Fail-safe","الفشل الآمن"]], ans:0, why:"يمنح أقل صلاحية لازمة لأداء الدور لتقليل أثر الاختراق.", tip:"needed permissions → Least privilege", kw:"needed permissions" },
+      { id:49, sec:"gov", q:"Which design places public servers separately?", qa:"أي تصميم يفصل الخوادم العامة في منطقة مستقلة؟", opts:[["VLAN 1","الشبكة الافتراضية الافتراضية"],["DMZ","المنطقة منزوعة السلاح (DMZ)"],["Loopback","واجهة الحلقة المحلية"],["Broadcast","نطاق البث العام"]], ans:1, why:"المنطقة منزوعة السلاح تعزل الخوادم العامة عن الشبكة الداخلية.", tip:"public servers separate → DMZ", kw:"public servers separate" },
+      { id:50, sec:"gov", q:"What must be obtained before scanning networks?", qa:"ما الذي يجب الحصول عليه قبل فحص الشبكات؟", opts:[["Written authorization","تفويض مكتوب (Written authorization)"],["Public IP","عنوان IP عام"],["Antivirus license","ترخيص مكافح فيروسات"],["Cloud bucket","حاوية تخزين سحابية"]], ans:0, why:"التفويض المكتوب وتحديد النطاق ضروريان قبل أي فحص.", tip:"before scanning → Written authorization", kw:"before scanning" }
+    ];
+
+    const TF_BANK = [
+      { id:2, sec:"core", tf:false, q:"The letter 'C' in the CIA triad stands for Connectivity.", qa:"حرف C في مثلث CIA يرمز إلى الاتصال (Connectivity).", corr:"Confidentiality prevents unauthorized disclosure of sensitive data.", corra:"يرمز حرف C إلى السرية (Confidentiality) لمنع الإفصاح غير المصرح به.", tip:"فخ تبديل مصطلح (C = Confidentiality)", kw:"C = Connectivity" },
+      { id:3, sec:"core", tf:true, q:"Availability means ensuring authorized users can access network resources whenever needed.", qa:"التوافرية تعني ضمان قدرة المستخدمين المصرح لهم على الوصول إلى موارد الشبكة وقت الحاجة.", tip:"authorized access + whenever needed → TRUE", kw:"Availability" },
+      { id:4, sec:"core", tf:true, q:"Integrity protects data from unauthorized alteration, tampering, or deletion.", qa:"السلامة تحمي البيانات من التعديل أو العبث أو الحذف غير المصرح به.", tip:"unauthorized alteration → TRUE", kw:"Integrity" },
+      { id:5, sec:"core", tf:true, q:"Strong passwords and Multi-Factor Authentication (MFA) are part of Controlled Access.", qa:"كلمات المرور القوية والمصادقة متعددة العوامل (MFA) جزء من التحكم في الوصول.", tip:"MFA + passwords → TRUE", kw:"Controlled Access" },
+      { id:6, sec:"core", tf:true, q:"Encryption protocols like HTTPS and VPNs scramble data so hackers cannot read it if intercepted.", qa:"بروتوكولات التشفير مثل HTTPS و VPN تشوّش البيانات حتى لا يتمكن المخترقون من قراءتها إذا تم اعتراضها.", tip:"HTTPS / VPN encryption → TRUE", kw:"HTTPS & VPN" },
+      { id:7, sec:"net", tf:true, q:"A Firewall acts as a barrier between a trusted internal network and an untrusted external network.", qa:"يعمل الجدار الناري كحاجز بين شبكة داخلية موثوقة وشبكة خارجية غير موثوقة.", tip:"barrier between zones → TRUE", kw:"Firewall barrier" },
+      { id:8, sec:"core", tf:true, q:"An asset in cybersecurity is any valuable resource that needs protection, such as student records.", qa:"الأصل في الأمن السيبراني هو أي مورد قيم يحتاج إلى حماية، مثل سجلات الطلاب.", tip:"valuable resource → TRUE", kw:"Asset" },
+      { id:9, sec:"core", tf:false, q:"A threat is a weakness inside a system that could be exploited.", qa:"التهديد هو نقطة ضعف داخل النظام يمكن استغلالها.", corr:"A weakness is a vulnerability; a threat is a potential event or actor that could cause harm.", corra:"نقطة الضعف هي ثغرة (Vulnerability) أما التهديد فهو حدث أو جهة محتملة قد تسبب ضرراً.", tip:"فخ خلط Threat وVulnerability", kw:"threat = weakness" },
+      { id:10, sec:"core", tf:true, q:"A DoS attack typically originates from a single source or system.", qa:"هجوم DoS ينطلق عادةً من مصدر واحد أو نظام واحد.", tip:"typically originates → TRUE", kw:"DoS single source" },
+      { id:11, sec:"core", tf:false, q:"DoS and DDoS attacks primarily threaten the Confidentiality pillar of the CIA triad.", qa:"هجمات DoS و DDoS تهدد بشكل أساسي ركيزة السرية في مثلث CIA.", corr:"They primarily threaten Availability by making services unreachable to legitimate users.", corra:"تهدد بشكل أساسي التوافرية (Availability) عبر جعل الخدمات غير متاحة.", tip:"فخ ركيزة الهجوم (Availability)", kw:"DoS → Confidentiality" },
+      { id:12, sec:"core", tf:true, q:"Phishing tricks users into revealing credentials or taking unsafe actions.", qa:"التصيد الاحتيالي يخدع المستخدمين لكشف بيانات الاعتماد أو اتخاذ إجراءات غير آمنة.", tip:"tricks users → TRUE", kw:"Phishing" },
+      { id:13, sec:"gov", tf:true, q:"The three layers of Defense in Depth are Physical, Administrative, and Technical.", qa:"الطبقات الثلاث للدفاع المتعمق هي المادية والإدارية والتقنية.", tip:"Physical / Admin / Technical → TRUE", kw:"Defense in Depth" },
+      { id:14, sec:"gov", tf:false, q:"Door locks, security guards, CCTV, and badge readers are examples of Technical controls.", qa:"أقفال الأبواب وحراس الأمن وكاميرات المراقبة وقارئات البطاقات أمثلة على الضوابط التقنية.", corr:"They are Physical defense controls that protect facilities and equipment.", corra:"هي ضوابط دفاع مادية (Physical) تحمي المنشآت والمعدات.", tip:"فخ طبقة الحماية (Physical)", kw:"locks/CCTV → Technical" },
+      { id:15, sec:"net", tf:true, q:"Antivirus and EDR programs are deployed on individual endpoint devices to detect malware.", qa:"تثبت برامج مكافحة الفيروسات و EDR على الأجهزة الطرفية الفردية لاكتشاف البرمجيات الخبيثة.", tip:"endpoint detection → TRUE", kw:"Antivirus / EDR" },
+      { id:16, sec:"gov", tf:true, q:"Security Awareness Training is an administrative procedure aimed at reducing human error.", qa:"التدريب على الوعي الأمني إجراء إداري يهدف إلى تقليل الخطأ البشري.", tip:"awareness = administrative → TRUE", kw:"Awareness Training" },
+      { id:17, sec:"gov", tf:false, q:"A server room should be placed in the Public Zone (Zone 1) of a building.", qa:"يجب وضع غرفة الخوادم في المنطقة العامة (Zone 1) من المبنى.", corr:"Data centers and server rooms belong in Zone 3 (Restricted), the highest physical security zone.", corra:"غرف الخوادم ومراكز البيانات تنتمي إلى المنطقة 3 المقيدة (Restricted).", tip:"فخ المناطق الفيزيائية (Zone 3)", kw:"server room → Zone 1" },
+      { id:18, sec:"net", tf:true, q:"Network segmentation divides a network into isolated zones to prevent lateral movement.", qa:"تقسيم الشبكة يقسمها إلى مناطق معزولة لمنع الحركة الجانبية.", tip:"isolated zones → TRUE", kw:"Segmentation" },
+      { id:19, sec:"net", tf:false, q:"An Intrusion Detection System (IDS) automatically blocks malicious traffic inline.", qa:"نظام كشف التسلل (IDS) يحظر حركة المرور الضارة تلقائياً بشكل مباشر.", corr:"An IDS only detects and alerts administrators; an IPS automatically blocks threats.", corra:"IDS يكتشف وينبه فقط، أما IPS فيحظر التهديدات تلقائياً.", tip:"فخ IDS vs IPS", kw:"IDS blocks" },
+      { id:20, sec:"net", tf:true, q:"The primary difference between IDS and IPS is that IPS can take automated blocking action.", qa:"الفرق الأساسي بين IDS و IPS هو أن IPS يمكنه اتخاذ إجراء حظر تلقائي.", tip:"automated blocking = IPS → TRUE", kw:"IDS vs IPS" },
+      { id:21, sec:"gov", tf:true, q:"Governments secure critical infrastructure like power grids to protect national security.", qa:"تؤمن الحكومات البنية التحتية الحيوية مثل شبكات الكهرباء لحماية الأمن القومي.", tip:"power grids → TRUE", kw:"Critical infrastructure" },
+      { id:22, sec:"gov", tf:true, q:"For organizations, compliance with frameworks like GDPR and HIPAA helps avoid regulatory fines.", qa:"بالنسبة للمؤسسات، يساعد الامتثال لأطر مثل GDPR و HIPAA على تجنب الغرامات التنظيمية.", tip:"helps avoid fines → TRUE", kw:"Compliance" },
+      { id:23, sec:"gov", tf:true, q:"Patch management involves updating operating systems and software to fix known vulnerabilities.", qa:"إدارة التصحيحات تشمل تحديث أنظمة التشغيل والبرمجيات لإصلاح الثغرات المعروفة.", tip:"fix vulnerabilities → TRUE", kw:"Patch management" },
+      { id:24, sec:"gov", tf:true, q:"Offsite or isolated backups help organizations recover quickly from ransomware attacks.", qa:"النسخ الاحتياطية الخارجية أو المعزولة تساعد المؤسسات على التعافي بسرعة من هجمات الفدية.", tip:"isolated backups → TRUE", kw:"Backups" },
+      { id:25, sec:"net", tf:false, q:"A discovered open port during an Nmap scan automatically proves a system is vulnerable.", qa:"اكتشاف منفذ مفتوح أثناء فحص Nmap يثبت تلقائياً أن النظام معرض للخطر.", corr:"An open port is an observation of a running service, not proof of a vulnerability.", corra:"المنفذ المفتوح يدل على خدمة تعمل وليس دليلاً قاطعاً على وجود ثغرة.", tip:"فخ «automatically proves»", kw:"open port = vulnerable" },
+      { id:26, sec:"gov", tf:true, q:"Environmental threats such as fire, flooding, and power loss are classified as non-adversarial threats.", qa:"التهديدات البيئية مثل الحريق والفيضانات وانقطاع الكهرباء تُصنّف كتهديدات غير عدائية.", tip:"non-adversarial → TRUE", kw:"Environmental threats" },
+      { id:27, sec:"gov", tf:true, q:"Supply chain threats include compromised software updates or third-party vendor services.", qa:"تهديدات سلسلة التوريد تشمل تحديثات البرمجيات المخترقة أو خدمات الموردين الخارجيين.", tip:"third-party / updates → TRUE", kw:"Supply chain" },
+      { id:28, sec:"gov", tf:true, q:"Using the illustrative qualitative risk matrix (Score = Likelihood × Impact), Medium × High equals 6.", qa:"باستخدام مصفوفة المخاطر النوعية التوضيحية (الدرجة = الاحتمالية × الأثر)، المتوسط × المرتفع يساوي 6.", tip:"2 × 3 = 6 → TRUE", kw:"Risk matrix 6" },
+      { id:29, sec:"net", tf:false, q:"According to the practical rate-limiting exercise, if a limit is 5 requests, requests R1-R8 are all accepted.", qa:"وفقاً لتمرين تحديد المعدل العملي، إذا كان الحد 5 طلبات، يتم قبول الطلبات R1-R8 جميعها.", corr:"R1-R5 are accepted, while R6-R8 are rate-limited to protect capacity.", corra:"تُقبل R1–R5 فقط بينما تُقيّد R6–R8 لحماية السعة.", tip:"فخ تجاوز الحد المسموح", kw:"Rate limit R1-R8" },
+      { id:30, sec:"core", tf:true, q:"A Man-in-the-Middle (MitM) attack threatens both the privacy and integrity of communications.", qa:"هجوم الرجل في المنتصف (MitM) يهدد كلاً من خصوصية وسلامة الاتصالات.", tip:"privacy + integrity → TRUE", kw:"MitM" },
+      { id:31, sec:"core", tf:true, q:"ARP spoofing involves falsifying the IP-to-MAC address mapping on a local network.", qa:"انتحال ARP يتضمن تزوير ربط عنوان IP بعنوان MAC على الشبكة المحلية.", tip:"IP-to-MAC local → TRUE", kw:"ARP spoofing" },
+      { id:32, sec:"core", tf:false, q:"DNS spoofing alters the sender's email address to impersonate a trusted domain.", qa:"انتحال DNS يغير عنوان البريد الإلكتروني للمرسل لانتحال نطاق موثوق.", corr:"Forging a sender's address is Email spoofing; DNS spoofing returns a false name-to-address mapping.", corra:"تزوير المرسل هو Email spoofing، أما DNS spoofing فيُرجع ربطاً خاطئاً للاسم والعنوان.", tip:"فخ DNS vs Email spoofing", kw:"DNS = email" },
+      { id:33, sec:"gov", tf:true, q:"SPF, DKIM, and DMARC are defensive mechanisms used to mitigate Email spoofing.", qa:"آليات SPF و DKIM و DMARC دفاعية تُستخدم لتخفيف انتحال البريد الإلكتروني.", tip:"email defense → TRUE", kw:"SPF/DKIM/DMARC" },
+      { id:34, sec:"gov", tf:true, q:"In the physical access hierarchy, a lobby is a Zone 1 (Public) area, while a staff office is Zone 2 (Controlled).", qa:"في التسلسل الهرمي للوصول المادي، الردهة منطقة 1 (عامة)، بينما مكتب الموظفين منطقة 2 (مضبوطة).", tip:"Zone 1 lobby / Zone 2 office → TRUE", kw:"Zones 1 & 2" },
+      { id:35, sec:"core", tf:false, q:"A vulnerability automatically means a system has already been compromised by an attacker.", qa:"الثغرة تعني تلقائياً أن النظام قد تم اختراقه بالفعل بواسطة مهاجم.", corr:"A vulnerability is only a weakness; compromise requires a threat and exploit acting on exposure.", corra:"الثغرة مجرد نقطة ضعف؛ الاختراق يتطلب تهديداً واستغلالاً.", tip:"فخ «automatically means compromised»", kw:"vulnerability = breached" },
+      { id:36, sec:"gov", tf:false, q:"A high CVSS score alone is sufficient to prioritize remediation across an entire organization.", qa:"درجة CVSS المرتفعة وحدها كافية لتحديد أولويات المعالجة في المؤسسة بأكملها.", corr:"Context such as internet exposure, asset criticality, and existing controls must also be evaluated.", corra:"يجب تقييم السياق والتعرض وأهمية الأصل والضوابط الحالية.", tip:"فخ «alone is sufficient»", kw:"CVSS alone" },
+      { id:37, sec:"net", tf:false, q:"Automated vulnerability scanners like Nessus never produce false positives or miss issues.", qa:"ماسحات الثغرات الآلية مثل Nessus لا تنتج أبداً إيجابيات كاذبة أو تفوت مشكلات.", corr:"Scanner coverage depends on credentials and plugins, and findings require manual validation.", corra:"تعتمد التغطية على الصلاحيات والإضافات وتحتاج للتحقق اليدوي.", tip:"فخ «never»", kw:"Nessus never" },
+      { id:38, sec:"net", tf:true, q:"Written authorization, defined target IP ranges, and approved timing are mandatory before Nmap scanning.", qa:"التفويض المكتوب ونطاقات IP المستهدفة المحددة والتوقيت المعتمد إلزامية قبل فحص Nmap.", tip:"mandatory before scan → TRUE", kw:"Scan authorization" },
+      { id:39, sec:"net", tf:true, q:"In a university lab, leaving switch management reachable from the student VLAN exposes it to configuration tampering.", qa:"في مختبر جامعي، ترك إدارة المحول قابلة للوصول من VLAN الطلاب يعرضها للتلاعب بالإعدادات.", tip:"management VLAN exposure → TRUE", kw:"Switch VLAN" },
+      { id:40, sec:"core", tf:false, q:"Volumetric DDoS attacks aim to exhaust server memory rather than network bandwidth.", qa:"هجمات DDoS الحجمية تهدف إلى استنزاف ذاكرة الخادم بدلاً من عرض نطاق الشبكة.", corr:"Volumetric attacks consume bandwidth; protocol/application attacks exhaust connection or app resources.", corra:"الهجمات الحجمية تستهلك Bandwidth، أما البروتوكول/التطبيق فتستنزف الموارد.", tip:"فخ Volumetric vs Protocol", kw:"Volumetric = memory" },
+      { id:41, sec:"core", tf:false, q:"A sudden spike in network traffic is definitive proof that a DDoS attack is occurring.", qa:"الارتفاع المفاجئ في حركة الشبكة دليل قاطع على حدوث هجوم DDoS.", corr:"A traffic spike is a clue, not proof; it must be compared against a baseline and investigated.", corra:"ارتفاع الحركة مؤشر وليس دليلاً قاطعاً؛ يجب مقارنته بخط الأساس.", tip:"فخ «definitive proof»", kw:"spike = proof" },
+      { id:42, sec:"net", tf:true, q:"Setting a rate limit too low can accidentally block legitimate users and cause a self-inflicted outage.", qa:"ضبط حد المعدل منخفضاً جداً قد يحجب المستخدمين الشرعيين ويسبب انقطاعاً ذاتياً.", tip:"too low = outage → TRUE", kw:"Rate limit low" },
+      { id:43, sec:"gov", tf:true, q:"A mantrap and anti-passback mechanism are physical controls designed specifically to stop tailgating.", qa:"غرفة العزل (Mantrap) وآلية منع التمرير العكسي ضوابط مادية مصممة خصيصاً لمنع التسلل.", tip:"designed specifically → TRUE", kw:"Mantrap" },
+      { id:44, sec:"gov", tf:false, q:"In the administrative document hierarchy, a 'Procedure' states management intent, while a 'Policy' gives step-by-step instructions.", qa:"في التسلسل الهرمي للوثائق الإدارية، الإجراء يوضح نية الإدارة بينما السياسة تعطي تعليمات خطوة بخطوة.", corr:"Policy states management intent; Procedure gives step-by-step instructions.", corra:"العكس: السياسة تحدد نية الإدارة والإجراء يعطي خطوات التنفيذ.", tip:"فخ عكس Policy وProcedure", kw:"Procedure = Policy" },
+      { id:45, sec:"gov", tf:true, q:"A 'Standard' defines mandatory minimum requirements, whereas a 'Guideline' provides recommended good practices.", qa:"المعيار يحدد الحد الأدنى الإلزامي للمتطلبات، بينما الإرشاد يقدم ممارسات جيدة موصى بها.", tip:"mandatory vs recommended → TRUE", kw:"Standard vs Guideline" },
+      { id:46, sec:"gov", tf:true, q:"In the Joiner-Mover-Leaver lifecycle, HR notifies IT to revoke badges, tokens, and accounts promptly upon offboarding.", qa:"في دورة حياة الموظف، تخطر الموارد البشرية تقنية المعلومات لإلغاء البطاقات والحسابات فوراً عند المغادرة.", tip:"promptly upon offboarding → TRUE", kw:"Offboarding" },
+      { id:47, sec:"gov", tf:true, q:"Network Access Control (NAC) is a technical control that can quarantine an unknown laptop plugged into a switch.", qa:"التحكم في الوصول للشبكة (NAC) ضابط تقني يمكنه عزل حاسوب مجهول متصل بمحول.", tip:"quarantine unknown → TRUE", kw:"NAC" },
+      { id:48, sec:"gov", tf:false, q:"Online backups that remain writable by administrators are fully immune to ransomware encryption.", qa:"النسخ الاحتياطية المتصلة التي تبقى قابلة للكتابة من المسؤولين محصنة تماماً ضد تشفير الفدية.", corr:"Online writable backups can be altered or deleted by attackers; backups should be isolated or immutable.", corra:"النسخ القابلة للكتابة يمكن تعديلها أو حذفها؛ يجب أن تكون معزولة أو غير قابلة للتعديل.", tip:"فخ «fully immune»", kw:"writable backup" },
+      { id:49, sec:"gov", tf:false, q:"In the risk assessment workflow, estimating impact and likelihood comes before identifying assets.", qa:"في سير عمل تقييم المخاطر، تقدير الأثر والاحتمالية يأتي قبل تحديد الأصول.", corr:"Asset identification (Step 1) must come before identifying threats, weaknesses, likelihood, and impact.", corra:"تحديد الأصول (الخطوة 1) يسبق التهديدات والثغرات والاحتمالية والأثر.", tip:"فخ ترتيب المخاطر", kw:"risk order" },
+      { id:50, sec:"net", tf:true, q:"Default-deny between network segments and MFA for admins are key design rules in a segmented architecture.", qa:"الرفض الافتراضي بين أجزاء الشبكة و MFA للمسؤولين قواعد تصميم رئيسية في البنية المقسمة.", tip:"default-deny + MFA → TRUE", kw:"Segmented rules" }
+    ];
+
+    const KEY = "cst304_mcq_tf_adham_v1";
+    let state = {
+      mode: "mcq", // "mcq" | "tf" | "cheat"
+      sec: "all",
+      q: "",
+      reveal: false,
+      shuffleOpts: false,
+      curMcq: 0,
+      curTf: 0,
+      ansMcq: {},
+      ansTf: {},
+      bmMcq: {},
+      bmTf: {},
+      optMaps: {}
+    };
+
+    function load() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY));
+        if (d) state = { ...state, ...d };
+      } catch (_) {}
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+
+    function getOptMap(idx) {
+      if (!state.shuffleOpts) return [0,1,2,3];
+      if (!state.optMaps[idx]) {
+        const arr = [0,1,2,3];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        state.optMaps[idx] = arr;
+        save();
+      }
+      return state.optMaps[idx];
+    }
+
+    function activeBank() { return state.mode === "tf" ? TF_BANK : MCQ_BANK; }
+    function activeAns() { return state.mode === "tf" ? state.ansTf : state.ansMcq; }
+    function activeBm() { return state.mode === "tf" ? state.bmTf : state.bmMcq; }
+
+    function filtered() {
+      const bank = activeBank();
+      const ans = activeAns();
+      const bm = activeBm();
+      const s = state.q.trim().toLowerCase();
+      return bank.map((it, idx) => ({ it, idx })).filter(({ it, idx }) => {
+        const a = ans[idx];
+        if (["core","net","gov"].includes(state.sec) && it.sec !== state.sec) return false;
+        if (state.sec === "falseOnly" && (state.mode !== "tf" || it.tf !== false)) return false;
+        if (state.sec === "wrong") {
+          const right = state.mode === "tf" ? (it.tf ? 0 : 1) : it.ans;
+          if (a === undefined || a === right) return false;
+        }
+        if (state.sec === "bm" && !bm[idx]) return false;
+        if (!s) return true;
+        const extra = state.mode === "tf" ? `${it.corr || ""} ${it.corra || ""}` : it.opts.flat().join(" ");
+        return `${it.id} ${it.q} ${it.qa} ${it.tip} ${extra}`.toLowerCase().includes(s);
+      });
+    }
+
+    function hud() {
+      const isTf = state.mode === "tf";
+      const bank = activeBank();
+      const ans = activeAns();
+      let ok = 0, done = 0, streak = 0;
+      bank.forEach((it, i) => {
+        if (ans[i] !== undefined) {
+          done++;
+          const right = isTf ? (it.tf ? 0 : 1) : it.ans;
+          if (ans[i] === right) { ok++; streak++; }
+          else streak = 0;
+        }
+      });
+      const totalDone = Object.keys(state.ansMcq).length + Object.keys(state.ansTf).length;
+      document.getElementById("sScore").textContent = `${ok} / ${done}`;
+      document.getElementById("sAcc").textContent = `${done ? Math.round(ok / done * 100) : 0}%`;
+      document.getElementById("sStreak").textContent = `⚡ ${streak}`;
+      document.getElementById("sProg").textContent = `${totalDone} / 98`;
+      document.getElementById("meterBar").style.width = `${(totalDone / 98) * 100}%`;
+    }
+
+    function render() {
+      hud();
+      const isCheat = state.mode === "cheat";
+      document.getElementById("quizControls").classList.toggle("hidden", isCheat);
+      document.getElementById("quizStage").classList.toggle("hidden", isCheat);
+      document.getElementById("cheatStage").classList.toggle("hidden", !isCheat);
+
+      document.getElementById("modeMcqBtn").classList.toggle("active", state.mode === "mcq");
+      document.getElementById("modeTfBtn").classList.toggle("active", state.mode === "tf");
+      document.getElementById("viewCheatBtn").classList.toggle("active", state.mode === "cheat");
+      document.getElementById("falseTab").classList.toggle("hidden", state.mode !== "tf");
+
+      if (isCheat) {
+        renderCheat(document.getElementById("cheatSearch").value);
+        return;
+      }
+
+      const isTf = state.mode === "tf";
+      const list = filtered();
+      const card = document.getElementById("qCard");
+      const grid = document.getElementById("mapGrid");
+      const ans = activeAns();
+      const bm = activeBm();
+      let cur = isTf ? state.curTf : state.curMcq;
+      if (cur >= list.length) cur = 0;
+
+      document.getElementById("mapTitle").textContent = isTf ? "خريطة أسئلة True / False" : "خريطة أسئلة MCQ";
+      document.getElementById("mapMeta").textContent = `المعروض: ${list.length}`;
+
+      if (!list.length) {
+        card.innerHTML = `<div style="text-align:center;padding:28px;color:var(--muted);font-weight:800;">لا توجد أسئلة مطابقة للفلتر الحالي.</div>`;
+        grid.innerHTML = "";
+        return;
+      }
+
+      const { it, idx } = list[cur];
+      const chosen = ans[idx];
+      const answered = chosen !== undefined;
+      const rightIdx = isTf ? (it.tf ? 0 : 1) : it.ans;
+      const isBad = answered && chosen !== rightIdx;
+      const showFb = answered || state.reveal;
+
+      let optsHtml = "";
+      let headAnswer = "";
+
+      if (isTf) {
+        const tfOpts = [
+          ["TRUE", "صح"],
+          ["FALSE", "غلط"]
+        ];
+        optsHtml = tfOpts.map(([enLbl, arLbl], o) => {
+          let cls = "opt";
+          if (answered) {
+            if (o === rightIdx) cls += " ok";
+            else if (o === chosen) cls += " bad";
+          } else if (state.reveal && o === rightIdx) cls += " ok";
+          return `
+            <button class="${cls}" data-o="${o}" ${answered ? "disabled" : ""}>
+              <span class="opt-badge">${o === 0 ? "T" : "F"}</span>
+              <span class="opt-texts">
+                <span class="opt-en">${enLbl}</span>
+                <span class="opt-ar">${arLbl}</span>
+              </span>
+            </button>
+          `;
+        }).join("");
+        headAnswer = it.tf ? "TRUE (صح)" : "FALSE (غلط)";
+      } else {
+        const map = getOptMap(idx);
+        const L = ["A","B","C","D"];
+        optsHtml = map.map((origO, pos) => {
+          const [oen, oar] = it.opts[origO];
+          let cls = "opt";
+          if (answered) {
+            if (origO === it.ans) cls += " ok";
+            else if (origO === chosen) cls += " bad";
+          } else if (state.reveal && origO === it.ans) cls += " ok";
+          return `
+            <button class="${cls}" data-o="${origO}" ${answered ? "disabled" : ""}>
+              <span class="opt-badge">${L[pos]}</span>
+              <span class="opt-texts">
+                <span class="opt-en">${oen}</span>
+                <span class="opt-ar">${oar}</span>
+              </span>
+            </button>
+          `;
+        }).join("");
+        headAnswer = `${L[map.indexOf(it.ans)]}) ${it.opts[it.ans][0]}`;
+      }
+
+      card.innerHTML = `
+        <div class="qmeta">
+          <div class="tags">
+            <span class="tag">Q${it.id} • ${cur + 1}/${list.length}</span>
+            <span class="tag tf">${isTf ? "TRUE / FALSE" : "MCQ"}</span>
+            <span class="tag sec">${SEC_NAMES[it.sec]}</span>
+          </div>
+          <button class="bookmark ${bm[idx] ? "on" : ""}" id="bmBtn">${bm[idx] ? "★ مميز" : "☆ تمييز"}</button>
+        </div>
+        <h2 class="q-en en">Q${it.id}. ${it.q}</h2>
+        <div class="q-ar">${it.qa}</div>
+        <div class="opts ${isTf ? "tf-grid" : ""}">${optsHtml}</div>
+        ${showFb ? `
+          <div class="feedback ${isBad ? "is-bad" : ""}">
+            <div class="fb-head">${isBad ? "❌ إجابة خاطئة — الصحيحة: " : "✅ إجابة صحيحة — "}${headAnswer}</div>
+            ${isTf ? `
+              ${it.corr ? `<div class="fb-corr"><div class="en"><strong>Correction:</strong> ${it.corr}</div><div><strong>التصحيح:</strong> ${it.corra}</div></div>` : ""}
+              <p class="fb-tip">💡 بصمجة: ${it.tip}</p>
+            ` : `
+              <p class="fb-ar">${it.why}</p>
+              <p class="fb-tip">💡 بصمجة: ${it.tip}</p>
+            `}
+          </div>
+        ` : ""}
+        <div class="nav-bar">
+          <button class="nav-btn" id="prevBtn" ${cur === 0 ? "disabled" : ""}>السابق</button>
+          <span style="color:var(--muted);font-weight:800;font-size:0.9rem;">${answered ? (chosen === rightIdx ? "ممتاز" : "راجع التصحيح") : "اختر إجابة"}</span>
+          <button class="nav-btn primary" id="nextBtn" ${cur === list.length - 1 ? "disabled" : ""}>التالي</button>
+        </div>
+      `;
+
+      card.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+        ans[idx] = Number(b.dataset.o);
+        save(); render();
+      }));
+      document.getElementById("bmBtn").addEventListener("click", () => {
+        bm[idx] = !bm[idx];
+        save(); render();
+      });
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        if (cur > 0) { if (isTf) state.curTf = cur - 1; else state.curMcq = cur - 1; render(); }
+      });
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        if (cur < list.length - 1) { if (isTf) state.curTf = cur + 1; else state.curMcq = cur + 1; render(); }
+      });
+
+      grid.innerHTML = list.map(({ it: qIt, idx: qIdx }, p) => {
+        const a = ans[qIdx];
+        const rIdx = isTf ? (qIt.tf ? 0 : 1) : qIt.ans;
+        let c = "dot";
+        if (p === cur) c += " cur";
+        if (a !== undefined) c += a === rIdx ? " ok" : " bad";
+        if (bm[qIdx]) c += " bm";
+        return `<button class="${c}" data-p="${p}">${qIt.id}</button>`;
+      }).join("");
+      grid.querySelectorAll(".dot").forEach(d => d.addEventListener("click", () => {
+        const p = Number(d.dataset.p);
+        if (isTf) state.curTf = p; else state.curMcq = p;
+        render();
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }));
+    }
+
+    function renderCheat(filterText = "") {
+      const s = filterText.trim().toLowerCase();
+      const rows = [
+        ...MCQ_BANK.map(it => ({ id: it.id, type: "MCQ", kw: it.kw, ans: it.opts[it.ans][0], note: it.tip })),
+        ...TF_BANK.map(it => ({ id: it.id, type: "T/F", kw: it.kw, ans: it.tf ? "TRUE (صح)" : "FALSE (غلط)", note: it.corra || it.tip }))
+      ].filter(r => !s || `${r.id} ${r.type} ${r.kw} ${r.ans} ${r.note}`.toLowerCase().includes(s));
+
+      document.getElementById("cheatBody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>Q${r.id}</strong></td>
+          <td>${r.type}</td>
+          <td class="en">${r.kw}</td>
+          <td><strong>${r.ans}</strong></td>
+          <td>${r.note}</td>
+        </tr>
+      `).join("");
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      if (state.sec === "falseOnly" && m !== "tf") state.sec = "all";
+      document.querySelectorAll("#secTabs .tab").forEach(x => x.classList.toggle("active", x.dataset.sec === state.sec));
+      save(); render();
+    }
+
+    document.getElementById("modeMcqBtn").addEventListener("click", () => setMode("mcq"));
+    document.getElementById("modeTfBtn").addEventListener("click", () => setMode("tf"));
+    document.getElementById("viewCheatBtn").addEventListener("click", () => setMode("cheat"));
+
+    document.getElementById("secTabs").addEventListener("click", e => {
+      const t = e.target.closest(".tab");
+      if (!t) return;
+      state.sec = t.dataset.sec;
+      state.curMcq = 0; state.curTf = 0;
+      document.querySelectorAll("#secTabs .tab").forEach(x => x.classList.toggle("active", x.dataset.sec === state.sec));
+      save(); render();
+    });
+
+    document.getElementById("searchBox").addEventListener("input", e => {
+      state.q = e.target.value; state.curMcq = 0; state.curTf = 0; render();
+    });
+    document.getElementById("cheatSearch").addEventListener("input", e => renderCheat(e.target.value));
+    document.getElementById("revealToggle").addEventListener("click", e => {
+      state.reveal = !state.reveal;
+      e.target.textContent = `إظهار الحلول: ${state.reveal ? "مفتوح" : "مغلق"}`;
+      render();
+    });
+    document.getElementById("shuffleOptsBtn").addEventListener("click", e => {
+      state.shuffleOpts = !state.shuffleOpts;
+      state.optMaps = {};
+      e.target.classList.toggle("active", state.shuffleOpts);
+      save(); render();
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.ansMcq = {}; state.ansTf = {}; state.bmMcq = {}; state.bmTf = {}; state.optMaps = {};
+      state.curMcq = 0; state.curTf = 0;
+      save(); render();
+    });
+
+    load();
+    document.querySelectorAll("#secTabs .tab").forEach(x => x.classList.toggle("active", x.dataset.sec === state.sec));
+    document.getElementById("revealToggle").textContent = `إظهار الحلول: ${state.reveal ? "مفتوح" : "مغلق"}`;
+    document.getElementById("shuffleOptsBtn").classList.toggle("active", state.shuffleOpts);
+    render();
+  </script>
+</body>
+</html>
